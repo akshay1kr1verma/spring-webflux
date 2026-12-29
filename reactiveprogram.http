@@ -1,0 +1,53 @@
+###
+GET http://localhost:8080/api/products
+Content-Type: application/json
+
+{
+  "id": 0,
+  "name": "",
+  "price": {}
+}
+
+<> 2026-12-29T121519.200.json
+<> 2026-12-29T121405.200.json
+
+###
+GET http://localhost:8080/api/products/stream
+
+###
+@id =1
+GET http://localhost:8080/api/products/{{id}}
+
+<> 2026-12-29T122126.200.json
+
+###
+@price =400
+POST http://localhost:8080/api/products
+Content-Type: application/json
+
+{
+  "name": "Macbook laptop",
+  "price": {{price}}
+}
+
+<> 2026-12-29T122309.201.json
+
+###
+@id1=3
+@price1=400.01
+PUT http://localhost:8080/api/products/{{id1}}
+Content-Type: application/json
+
+{
+  "name": "Macbook air laptop",
+  "price": {{price1}}
+}
+
+<> 2026-12-29T130439.200.json
+<> 2026-12-29T130415.200.json
+<> 2026-12-29T130244.200.json
+<> 2026-12-29T130231.200.json
+
+###
+@id2=3
+DELETE http://localhost:8080/api/products/{{id2}}

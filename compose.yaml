@@ -1,0 +1,32 @@
+services:
+  # Logical service name; Spring Boot's docker-compose module detects 'postgres' automatically
+  postgres:
+    # Pulls the official PostgreSQL 18+ image (use postgres:18-alpine for a smaller image size)
+    image: postgres:latest
+
+    # Initialization variables (applied only when the volume is created for the first time)
+    environment:
+      POSTGRES_DB: appdb          # Automatically creates the 'appdb' database on first boot
+      POSTGRES_USER: postgres     # Creates the default superuser role
+      POSTGRES_PASSWORD: secret   # Sets the password; Spring Boot auto-reads these 3 values
+
+    # Port mapping (<Host_Port>:<Container_Port>)
+    ports:
+      - "5432:5432"               # Exposes container port 5432 on localhost:5432 for your app & DB tools
+
+    # Persistent storage so database tables and rows survive container restarts
+    volumes:
+      # PostgreSQL 18+ requires mounting /var/lib/postgresql (not /var/lib/postgresql/data)
+      # so it can store files inside version-specific subdirectories (e.g., /18/docker)
+      - postgres_data:/var/lib/postgresql
+
+    # Readiness check; Spring Boot waits until this passes before running Flyway or R2DBC
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d appdb" ] # Runs Postgres's readiness CLI inside the container shell to verify 'appdb' accepts connections as user 'postgres'
+      interval: 5s                # Runs the health check every 5 seconds
+      timeout: 5s                 # Marks an individual check as failed if it takes longer than 5s
+      retries: 5                  # Allows up to 5 consecutive failures (25s) during startup
+
+# Declares the Docker-managed named volume referenced above
+volumes:
+  postgres_data:

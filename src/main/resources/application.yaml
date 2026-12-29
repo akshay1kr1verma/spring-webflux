@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  docker:
+    compose:
+      enabled: true
+      lifecycle-management: start_only # Keeps DB container warm between app restarts
+  r2dbc:
+    pool:
+      # 1. Pool Sizing
+      enabled: true                # Enables r2dbc-pool instead of opening a new TCP socket per query
+      initial-size: 10             # Opens 10 connections immediately on startup to avoid initial handshake latency
+      max-size: 30                 # Caps total concurrent DB connections at 30; extra requests wait in a non-blocking queue
+
+      # 2. Traffic Spike & Timeout Protection
+      max-acquire-time: 3s         # Fail-fast timeout if a queued request waits >3s for a free connection (prevents OOM)
+      acquire-retry: 2             # Retries up to 2 times if connection acquisition or validation fails due to a transient hiccup
+
+      # 3. Connection Health & Lifecycle Management
+      max-idle-time: 10m           # Closes unused connections after 10m before cloud firewalls/NAT silently drop them
+      max-life-time: 30m           # Recycles connections every 30m to prevent stale network state or DB session memory bloat
+      validation-query: SELECT 1   # Pings the DB before lending an idle connection to ensure the socket is still alive
+
+  sql:
+    init:
+      mode: never # Replaced by Flyway
